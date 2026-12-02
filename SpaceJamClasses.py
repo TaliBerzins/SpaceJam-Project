@@ -4,6 +4,8 @@ import DefensePaths as defensePaths
 from CollideObjectBase import *
 from panda3d.core import Vec3
 from panda3d.core import CardMaker, TransparencyAttrib, ColorBlendAttrib
+from direct.interval.IntervalGlobal import Sequence
+
 
 
 
@@ -337,6 +339,49 @@ class Orbiter(SphereCollideObject):
 
             self.modelNode.lookAt(self.staringAt.modelNode)
             return task.cont
+
+
+class Wanderer(SphereCollideObject):
+         numWanderers = 0
+
+         def __init__(self, loader: Loader, modelPath: str, parentNode: NodePath, modelName: str, scaleVec: Vec3, texPath: str, staringAt: Vec3):
+              super(Wanderer, self).__init__(loader, modelPath, parentNode, modelName, Vec3(0, 0, 0), 3.2)
+
+              self.modelNode.setScale(scaleVec)
+              tex = loader.loadTexture(texPath)
+              self.modelNode.setTexture(tex, 1)
+              self.staringAt = staringAt
+              Wanderer.numWanderers += 1
+
+              posInterval0 = self.modelNode.posInterval(20, Vec3(300, 6000, 500), startPos = Vec3(0, 0, 0))
+              posInterval1 = self.modelNode.posInterval(20, Vec3(700, -2000, 100), startPos = Vec3(300, 6000, 500))
+              posInterval2 = self.modelNode.posInterval(20, Vec3(0, -900, -1400), startPos = Vec3(700, -2000, 100))
+
+              self.travelRoute = Sequence(posInterval0, posInterval1, posInterval2, name = "Travel")
+
+              self.travelRoute.loop()
+
+
+class OrbXp(SphereCollideObject):
+    numOrbs = 0
+
+    def __init__(self, loader: Loader, modelPath: str, parentNode: NodePath, nodeName: str, texPath: str, posVec: Vec3, scaleVec: float, xpValue: int = 25):
+        super(OrbXp, self).__init__(loader, modelPath, parentNode, nodeName, Vec3(0, 0, 0), 1.5)
+
+        self.modelNode.setPos(posVec)
+        self.modelNode.setScale(scaleVec)
+
+        tex = loader.loadTexture(texPath)
+        self.modelNode.setTexture(tex, 1)
+
+        OrbXp.numOrbs += 1
+        self.xpValue = xpValue
+        self.modelNode.setPythonTag("xp_value", self.xpValue)
+
+        # Make the collider intangible so your ship flies through it without bouncing off
+        self.collisionNode.node().modifySolid(0).setTangible(False)
+
+
 
 
 

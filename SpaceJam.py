@@ -18,6 +18,8 @@ class MyApp(ShowBase):
     def __init__(self):
         ShowBase.__init__(self)
 
+        self.playerXP = 0
+
         self.disableMouse()
         self.setScene()
         self.taskMgr.add(self.orbit_task, "OrbitTask")
@@ -26,8 +28,10 @@ class MyApp(ShowBase):
         self.cTrav = CollisionTraverser()
         self.cTrav.traverse(self.render)
         self.pusher = CollisionHandlerPusher()
+        self.pusher.addInPattern('%fn-into-%in')
         self.pusher.addCollider(self.Hero.collisionNode, self.Hero.modelNode)
         self.cTrav.addCollider(self.Hero.collisionNode, self.pusher)
+        self.accept('Hero_cNode-into-XPOrb', self.Hero.CollectXP)
         self.cTrav.showCollisions(self.render)
 
 
@@ -64,10 +68,16 @@ class MyApp(ShowBase):
 
             self.Hero = playerClasses.SpaceShip(self.loader, self.camera, self.taskMgr, self.accept,"./Assets/Spaceships/Dumbledore.egg", self.render, "Hero", "./Assets/Spaceships/spacejet_N.png", Vec3(1000, 1200, -50), 50)
             self.powerUp = spaceJamClasses.PowerUp(self.loader, "./Assets/Player/sphere.egg", self.render, "PowerUp", "./Assets/Player/sphere1_auv.jpg", (2000, 1500, -1500), 100)
-            self.Sentinal1 = spaceJamClasses.Orbiter(self.loader, self.taskMgr,  "./Assets/DroneDefender/DroneDefender.x", self.Planet2.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet2, 900, "MLB", self.Hero)
-            self.Sentinal2 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.x", self.Planet5.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 500, "Cloud", self.Hero)
-            self.Sentinal3 = spaceJamClasses.Orbiter(self.loader, self.taskMgr,  "./Assets/DroneDefender/DroneDefender.x", self.Planet2.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet2, 700, "MLB", self.Hero)
-            self.Sentinal4 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.x", self.Planet5.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 300, "Cloud", self.Hero)
+        #     self.Sentinal1 = spaceJamClasses.Orbiter(self.loader, self.taskMgr,  "./Assets/DroneDefender/DroneDefender.x", self.Planet2.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet2, 900, "MLB", self.Hero)
+        #     self.Sentinal2 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.x", self.Planet5.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 500, "Cloud", self.Hero)
+        #     self.Sentinal3 = spaceJamClasses.Orbiter(self.loader, self.taskMgr,  "./Assets/DroneDefender/DroneDefender.x", self.Planet2.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet2, 700, "MLB", self.Hero)
+        #     self.Sentinal4 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.x", self.Planet5.droneRoot, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 300, "Cloud", self.Hero)
+            self.Sentinal5 = spaceJamClasses.Orbiter(self.loader, self.taskMgr,  "./Assets/DroneDefender/DroneDefender.x", self.render, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.SpaceStation1, 900, "MLB", self.Hero)
+            self.Sentinal6 = spaceJamClasses.Orbiter(self.loader, self.taskMgr,  "./Assets/DroneDefender/DroneDefender.x", self.render, "Drone", 6.0,  "./Assets/DroneDefender/octotoad1_auv.png", self.SpaceStation1, 900, "Cloud", self.Hero)
+  
+
+            self.Wanderer1 = spaceJamClasses.Wanderer(self.loader, "./Assets/DroneDefender/DroneDefender.x", self.render, "Drone", 6.0,"./Assets/DroneDefender/octotoad1_auv.png", self.Hero)
+
     
 
 

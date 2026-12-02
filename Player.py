@@ -7,7 +7,7 @@ from direct.particles.ParticleEffect import ParticleEffect
 import re
 from direct.task import Task
 from direct.gui.OnscreenImage import OnscreenImage
-from SpaceJamClasses import Missile, Laser
+from SpaceJamClasses import Missile, Laser, OrbXp
 import random
 
 
@@ -346,17 +346,52 @@ class SpaceShip(SphereCollideObject):
     def DestroyObject(self, hitID, hitPosition):
          
          
+         searchStr = hitID if "**/" in hitID else f"**/{hitID}"
+         nodeID = self.render.find(searchStr)
 
-         nodeID = self.render.find("**/" + hitID)
-         nodeID.detachNode()
+         if not nodeID.isEmpty():
+                worldPos = nodeID.getPos(self.render)
 
-         if hitID.startswith("Drone"):
-              self.explodeEffect.setScale(20)
-         else:
-            self.explodeEffect.setScale(200)
 
-         self.explodeNode.setPos(hitPosition)
-         self.Explode()
+                if hitID.startswith("Drone"):
+                    self.explodeEffect.setScale(20)
+                    self.SpawnXP(worldPos, count = 1)
+
+                else:
+                    self.explodeEffect.setScale(200)
+                    self.SpawnXP(worldPos, count = 20)
+
+                self.explodeNode.setPos(hitPosition)
+                self.Explode()
+                nodeID.detachNode()
+
+
+    def SpawnXP(self, centerPos, count=5):
+        for _ in range(count):
+            # Scatter orbs slightly around the destroyed planet's position
+            offset = Vec3(
+                random.uniform(-150, 150),
+                random.uniform(-150, 150),
+                random.uniform(-150, 150)
+            )
+            # Reuse a small sphere/drone model or a custom orb model
+            OrbXp(self.loader, "./Assets/Planets/protoPlanet.x", self.render,"OrbXp",
+                "./Assets/Player/sphere1_auv.jpg",
+                centerPos + offset, 15, xpValue=50)
+
+    def CollectXP(self, entry):
+        # Grab the NodePath of the orb that was hit
+        orbCollisionNP = entry.getIntoNodePath()
+        orbModelNP = orbCollisionNP.getParent()
+
+        if not orbModelNP.isEmpty():
+            xp = orbModelNP.getPythonTag("xp_value") or 10
+            self.playerXP += xp
+            print(f"Collected {xp} XP! Total XP: {self.playerXP}")
+            
+            # Remove the collected orb from the scene
+            orbModelNP.removeNode()
+
 
     def Explode(self):
          self.cntExplode += 1
