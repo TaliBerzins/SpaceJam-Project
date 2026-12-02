@@ -66,6 +66,7 @@ class SpaceShip(SphereCollideObject):
         # self.missileBay = 1
         self.cntExplode = 0
         self.explodeIntervals = {}
+        self.playerXP = 0
         self.traverser = CollisionTraverser()
         self.traverser.traverse(self.render)
         self.taskMgr.add(self.collisionLoop, "collisionTask")
@@ -375,14 +376,14 @@ class SpaceShip(SphereCollideObject):
                 random.uniform(-150, 150)
             )
             # Reuse a small sphere/drone model or a custom orb model
-            OrbXp(self.loader, "./Assets/Planets/protoPlanet.x", self.render,"OrbXp",
+            OrbXp(self.loader, "./Assets/Planets/protoPlanet.x", self.render,"XPOrb",
                 "./Assets/Player/sphere1_auv.jpg",
                 centerPos + offset, 15, xpValue=50)
 
     def CollectXP(self, entry):
+        print("XP collected!")
         # Grab the NodePath of the orb that was hit
-        orbCollisionNP = entry.getIntoNodePath()
-        orbModelNP = orbCollisionNP.getParent()
+        orbModelNP = entry.getIntoNodePath().getParent()
 
         if not orbModelNP.isEmpty():
             xp = orbModelNP.getPythonTag("xp_value") or 10
@@ -391,6 +392,7 @@ class SpaceShip(SphereCollideObject):
             
             # Remove the collected orb from the scene
             orbModelNP.removeNode()
+
 
 
     def Explode(self):

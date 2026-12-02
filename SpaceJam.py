@@ -31,7 +31,7 @@ class MyApp(ShowBase):
         self.pusher.addInPattern('%fn-into-%in')
         self.pusher.addCollider(self.Hero.collisionNode, self.Hero.modelNode)
         self.cTrav.addCollider(self.Hero.collisionNode, self.pusher)
-        self.accept('Hero_cNode-into-XPOrb', self.Hero.CollectXP)
+        self.accept('Hero_cNode-into-XPOrb_cNode', self.Hero.CollectXP)
         self.cTrav.showCollisions(self.render)
 
 
