@@ -67,6 +67,7 @@ class SpaceShip(SphereCollideObject):
         self.cntExplode = 0
         self.explodeIntervals = {}
         self.playerXP = 0
+        self.active_orbs = []
         self.traverser = CollisionTraverser()
         self.traverser.traverse(self.render)
         self.taskMgr.add(self.collisionLoop, "collisionTask")
@@ -376,9 +377,10 @@ class SpaceShip(SphereCollideObject):
                 random.uniform(-150, 150)
             )
             # Reuse a small sphere/drone model or a custom orb model
-            OrbXp(self.loader, "./Assets/Planets/protoPlanet.x", self.render,"XPOrb",
+            orb = OrbXp(self.loader, "./Assets/Planets/protoPlanet.x", self.render,"XPOrb",
                 "./Assets/Player/sphere1_auv.jpg",
                 centerPos + offset, 15, xpValue=50)
+            self.active_orbs.append(orb)
 
     def CollectXP(self, entry):
         print("XP collected!")

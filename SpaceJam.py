@@ -33,6 +33,8 @@ class MyApp(ShowBase):
         self.cTrav.addCollider(self.Hero.collisionNode, self.pusher)
         self.accept('Hero_cNode-into-XPOrb_cNode', self.Hero.CollectXP)
         self.cTrav.showCollisions(self.render)
+        self.taskMgr.add(self.update_orbs_task, "UpdateOrbsTask")
+
 
 
 
@@ -147,6 +149,40 @@ class MyApp(ShowBase):
             self.planet5_orbit.setH(task.time * (orbit_speed * -1))
             self.Planet5.modelNode.setH(task.time * 50.0)  
             return Task.cont
+
+    def update_orbs_task(self, task):
+        dt = globalClock.getDt()
+        magnet_radius = 400.0  # Distance at which orbs start pulling
+        min_speed = 100.0      # Starting speed at the outer edge of the radius
+        max_speed = 1200.0     # Top speed right before hitting the player
+
+        hero_pos = self.Hero.modelNode.getPos(self.render)
+
+        for orb in reversed(self.Hero.active_orbs):
+                if orb.modelNode.isEmpty():
+                        self.Hero.active_orbs.remove(orb)
+                        continue
+
+                orb_pos = orb.modelNode.getPos(self.render)
+                diff = hero_pos - orb_pos
+                distance = diff.length()
+
+                if 0 < distance < magnet_radius:
+                        # 1. Calculate closeness (0.0 at edge, 1.0 at player)
+                        closeness = 1.0 - (distance / magnet_radius)
+                        
+                        # 2. Apply an exponential curve for a snappy "zip" feel
+                        curve = closeness ** 2  # Change to ** 3 for an even sharper snap
+                        
+                        # 3. Blend between min_speed and max_speed
+                        current_speed = min_speed + (max_speed - min_speed) * curve
+
+                        direction = diff / distance
+                        new_pos = orb_pos + (direction * current_speed * dt)
+                        orb.modelNode.setPos(self.render, new_pos)
+
+        return task.cont
+
 
  
 
